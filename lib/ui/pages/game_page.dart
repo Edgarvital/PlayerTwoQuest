@@ -141,36 +141,45 @@ class _GameView extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          // Texto animado da transição
+          // Texto animado da transição (ou texto completo se já foi "pulado")
           DefaultTextStyle(
             style: GoogleFonts.vt323(
               fontSize: 32,
               color: Colors.white,
               height: 1.5,
             ),
-            child: AnimatedTextKit(
-              key: ValueKey(provider.transitionMessage),
-              animatedTexts: [
-                TypewriterAnimatedText(
-                  provider.transitionMessage,
-                  textAlign: TextAlign.center,
-                  speed: const Duration(milliseconds: 70),
-                  cursor: '_',
-                ),
-              ],
-              isRepeatingAnimation: false,
-              displayFullTextOnTap: true,
-            ),
+            child: provider.transitionTextComplete
+                ? Text(
+                    provider.transitionMessage,
+                    textAlign: TextAlign.center,
+                  )
+                : AnimatedTextKit(
+                    key: ValueKey(provider.transitionMessage),
+                    animatedTexts: [
+                      TypewriterAnimatedText(
+                        provider.transitionMessage,
+                        textAlign: TextAlign.center,
+                        speed: const Duration(milliseconds: 70),
+                        cursor: '_',
+                      ),
+                    ],
+                    isRepeatingAnimation: false,
+                    displayFullTextOnTap: true,
+                    onFinished: () {
+                      provider.markTransitionTextComplete();
+                    },
+                  ),
           ),
           const Gap(60),
           PixelButtonWidget(
             label: "CONTINUAR >",
             color: Colors.blueAccent,
             onPressed: () {
-              final shouldNavigateAway = provider.proceedToNextLevel();
-              if (shouldNavigateAway) {
+              final result = provider.handleContinuePressed();
+              if (result == 2) {
                 context.go(RouteConstants.proposalPath);
               }
+              // result 0 = text just completed, result 1 = next level (UI rebuilds automatically)
             },
           ),
         ],

@@ -17,6 +17,7 @@ class GameProvider extends ChangeNotifier {
 
   bool _showingTransition = false;
   String _transitionMessage = '';
+  bool _transitionTextComplete = false;
 
   List<QuestionModel> _availableQuestions = [];
 
@@ -29,6 +30,7 @@ class GameProvider extends ChangeNotifier {
 
   bool get showingTransition => _showingTransition;
   String get transitionMessage => _transitionMessage;
+  bool get transitionTextComplete => _transitionTextComplete;
 
   void initGame() {
     _currentPhase = 1;
@@ -101,6 +103,7 @@ class GameProvider extends ChangeNotifier {
 
     if (_correctAnswersInPhase >= _requiredAnswersToAdvance) {
       _setupTransitionMessage();
+      _transitionTextComplete = false;
       _showingTransition = true;
       notifyListeners();
       return false;
@@ -127,8 +130,27 @@ class GameProvider extends ChangeNotifier {
     }
   }
 
+  void markTransitionTextComplete() {
+    _transitionTextComplete = true;
+    notifyListeners();
+  }
+
+  /// Handles continue button press.
+  /// Returns: 0 = text was completed (don't proceed), 1 = proceed to next level, 2 = navigate to proposal
+  int handleContinuePressed() {
+    if (!_transitionTextComplete) {
+      // First click: just mark text as complete (UI will show full text)
+      _transitionTextComplete = true;
+      notifyListeners();
+      return 0;
+    }
+    // Second click: actually proceed
+    return proceedToNextLevel() ? 2 : 1;
+  }
+
   bool proceedToNextLevel() {
     _showingTransition = false;
+    _transitionTextComplete = false;
 
     if (_currentPhase >= 4) {
       return true;
